@@ -1,0 +1,21 @@
+[Unit]
+Description=PiCanary OpenCanary Honeypot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gokcelik
+Group=gokcelik
+WorkingDirectory=/home/gokcelik
+
+Environment="VIRTUAL_ENV=/opt/picanary/venv"
+Environment="PATH=/opt/picanary/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+ExecStart=/opt/picanary/venv/bin/opencanaryd --dev
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
