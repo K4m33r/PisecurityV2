@@ -1,0 +1,19 @@
+[Unit]
+Description=PiCanary V2 Incident Correlator
+After=picanary-v2-normalizer.service
+Wants=picanary-v2-normalizer.service
+
+[Service]
+Type=simple
+User=picanary
+Group=picanary
+WorkingDirectory=/opt/picanary-v2
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/usr/bin/python3 /opt/picanary-v2/analyzer/correlator.py
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

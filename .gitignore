@@ -1,41 +1,55 @@
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
+*.pyo
+.pytest_cache/
+.mypy_cache/
 
 # Virtual environments
 venv/
 .venv/
+env/
 
-# Databases and SQLite temporary files
+# Databases
 *.db
-*.db-shm
 *.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
 
-# Runtime logs
+# Logs and runtime state
 *.log
 logs/
+normalizer_state.json
+*.pid
 
-# Secrets and local configuration
+# Secrets and environment files
 .env
 .env.*
 *.pem
 *.key
 *.crt
-*.p12
-config/opencanary.conf
-
-# Backup files
-*.bak
-*.backup
-*~
+secrets/
+credentials/
 
 # Operating system
 .DS_Store
 Thumbs.db
 
-# IDE
+# Editors
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# Backups and archives
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.zip
+
+# Local test output
+coverage/
+htmlcov/
+test-output/
