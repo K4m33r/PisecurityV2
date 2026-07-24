@@ -1,14 +1,14 @@
 {
-  "local_time_adjusted": "2026-07-21 16:45:00",
-  "src_host": "192.0.2.10",
-  "src_port": 52144,
   "dst_host": "192.0.2.20",
   "dst_port": 8080,
-  "logtype": 3001,
   "logdata": {
     "PATH": "/index.html",
     "USERNAME": "admin",
-    "PASSWORD": "[REDACTED]",
-    "USERAGENT": "PiCanary-Test"
-  }
+    "PASSWORD": "example-password",
+    "USERAGENT": "PiCanary-Authorized-Test"
+  },
+  "logtype": 3001,
+  "src_host": "192.0.2.10",
+  "src_port": 45123,
+  "utc_time": "2026-01-01T12:00:00+00:00"
 }

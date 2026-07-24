@@ -5,9 +5,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=gokcelik
-Group=gokcelik
-WorkingDirectory=/home/gokcelik
+User=picanary
+Group=picanary
+WorkingDirectory=/opt/picanary
 
 Environment="VIRTUAL_ENV=/opt/picanary/venv"
 Environment="PATH=/opt/picanary/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"

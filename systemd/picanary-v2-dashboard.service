@@ -1,0 +1,19 @@
+[Unit]
+Description=PiCanary V2 SOC Dashboard
+After=picanary-v2-correlator.service
+Wants=picanary-v2-correlator.service
+
+[Service]
+Type=simple
+User=picanary
+Group=picanary
+WorkingDirectory=/opt/picanary-v2
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/opt/picanary-v2/venv/bin/python /opt/picanary-v2/dashboard/app.py
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

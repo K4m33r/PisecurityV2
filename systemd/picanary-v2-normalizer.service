@@ -1,0 +1,19 @@
+[Unit]
+Description=PiCanary V2 Event Normalizer
+After=network-online.target picanary.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=picanary
+Group=picanary
+WorkingDirectory=/opt/picanary-v2
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/usr/bin/python3 /opt/picanary-v2/analyzer/normalizer.py
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
