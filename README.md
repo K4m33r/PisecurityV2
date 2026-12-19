@@ -6,6 +6,10 @@ It collects OpenCanary JSON logs, normalizes them into structured security event
 
 > PiCanary is an educational defensive-security project intended only for authorized environments. It is not an enterprise SIEM replacement.
 
+## Try the [SOC detection lab](soc-lab/)
+
+Replay 12 synthetic events in a browser and see why four failed logins produce one review item. Compare the [KQL query](soc-lab/comparison.kql) with SQLite and read the [case report](soc-lab/PiCanary-Case.md). The replay runs offline. The lab documents the Microsoft Sentinel rule and the limits of the Azure test.
+
 ## Architecture
 
 ```text

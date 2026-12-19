@@ -1,0 +1,57 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PiCanary • Detection Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1060px;background:#0a1119;color:#ecf2f7;font:15px/1.5 system-ui,sans-serif;--g:#65e8c1;--o:#ffc177;--b:#293945}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--b);padding-bottom:18px}strong{font-size:21px;letter-spacing:-.6px}small,.muted{color:#a7bac9}small{font:12px monospace;letter-spacing:1px}i{color:var(--g);font-style:normal}button,select{cursor:pointer;background:#162431;border:1px solid #394f61;border-radius:8px;padding:10px 15px;color:inherit;font:inherit}button:hover,select:hover{border-color:var(--g)}#play{background:var(--g);color:#082422;font-weight:650}h1{font-size:clamp(23px,4vw,36px);letter-spacing:-1px;margin:26px 0 4px}p{margin:6px 0 19px}section,aside{background:#101c28;border:1px solid var(--b);border-radius:14px;padding:18px;margin:16px 0}article{flex:1;min-width:78px}b{display:block;font:600 30px monospace;margin-top:5px}#bar{display:flex;gap:5px;margin:20px 0 8px}#bar span{height:13px;border-radius:3px;flex:1;background:#293945}#bar span:nth-child(9){margin-left:10px}aside{border-left:4px solid var(--g)}aside.hot{border-left-color:var(--o);background:#241f1a}.hot strong,.warn{color:var(--o)}aside strong{font-size:18px}aside p{margin:6px 0}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px 7px;border-bottom:1px solid var(--b)}td{font:14px monospace}th{font-size:12px;color:#a7bac9}tr.warn{background:#2b251e}div.scroll{overflow:auto}footer{margin:18px 0;color:#a7bac9;font-size:13px}@media(max-width:600px){body{padding:14px}small{font-size:10px}button{padding:9px}td{font-size:12px}section{padding:12px}}
+
+#chart{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:center;font:13px monospace}
+#chart div{display:flex;align-items:center;gap:8px}
+#chart em{flex:1;background:#203347;height:14px;position:relative;border-radius:3px}
+#chart span{display:block;height:100%;border-radius:3px}
+#chart u{position:absolute;height:22px;top:-4px;width:2px;background:#fff}
+#chart small{letter-spacing:0} #hint{font-size:13px;margin:15px 0 0}
+h2{font-size:17px;margin:0 0 16px}
+@media(max-width:550px){#chart{gap:9px;font-size:11px}#chart div{gap:4px}#chart small{font-size:9px}}
+</style>
+<header><strong><i>◈</i> PiCanary</strong><small>SOC LAB · SIMULATION</small><button style="margin-left:auto" id="lang">EN</button></header>
+<h1 id="title"></h1><p class="muted" id="rule"></p>
+<nav><button id="play"></button><button id="step"></button><button id="reset"></button><label><span id="limit"></span> <select id="threshold"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></nav>
+<section><div class="row" id="stats"></div><div id="bar"></div><div class="row muted" style="justify-content:space-between"><small>10:00 UTC</small><small id="progress"></small><small>10:10 UTC</small></div></section>
+<section><h2 id="chartTitle"></h2><div id="chart"></div><p class="muted" id="hint"></p></section>
+<aside aria-live="polite" id="notice"></aside>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div><footer id="foot"></footer>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+let n=data.length,en=false,timer=null;
+const t=(a,b)=>en?b:a;
+function render(){
+ const k=Number($('threshold').value), shown=data.slice(0,n), alerts=shown.filter(r=>r.failed&&r.attempts===k), last=alerts.at(-1);
+ document.documentElement.lang=en?'en':'tr';
+ $('lang').textContent=en?'TR':'EN';
+ $('title').textContent=t('Hangi girişler uyarı verdi?','Which logins triggered an alert?');
+ $('rule').textContent=t('Aynı IP adresinden sabit bir 5 dakikalık dilimde '+k+' başarısız giriş olursa bir kez uyar. Sayaç 10.05’te sıfırlanır.','Alert once per IP after '+k+' failed logins in a fixed five-minute interval. Counts reset at 10:05.');
+ $('play').textContent=timer?t('Duraklat','Pause'):n===data.length?t('▶ Tekrar oynat','▶ Replay'):t('▶ Oynat','▶ Play');
+ $('step').textContent=t('Bir adım','Step');$('reset').textContent=t('Sıfırla','Reset');$('limit').textContent=t('Eşik','Threshold');
+ $('stats').innerHTML=[[t('Kayıt','Events'),n],[t('Hatalı giriş','Failures'),shown.filter(r=>r.failed).length],[t('Demo uyarısı','Simulated alerts'),alerts.length]].map(([l,v])=>'<article><small>'+l+'</small><b>'+v+'</b></article>').join('');
+ $('bar').innerHTML=data.map((r,i)=>'<span title="'+r.clock+'" style="background:'+(i>=n?'':alerts.includes(r)?'var(--o)':r.failed?'#74a6ee':'var(--g)')+'"></span>').join('');
+ $('progress').textContent=n+' / '+data.length;
+ $('notice').className=last?'hot':'';
+ $('notice').innerHTML=last?'<strong>'+t('Son uyarı','Latest alert')+' · '+last.ip+' · '+last.clock+' UTC</strong><p>'+t('Uyarıya kadar aynı IP’den gelen başarısız girişler','Failed logins from this IP up to the alert')+' → '+shown.filter(r=>r.failed&&r.slot===last.slot&&r.ip===last.ip&&r.attempts<=k).map(r=>r.clock).join(' → ')+'</p>'+t('Bu kayıtlar birinin hesaba girdiğini kanıtlamaz.','These events do not prove an account was compromised.') : t('Henüz hiçbir adres eşiğe ulaşmadı.','No address has reached the threshold yet.');
+ $('chartTitle').textContent=t('IP başına başarısız girişler','Failed logins by source IP');
+ const slots=[...new Set(data.map(r=>r.slot))];
+ const sources=[...new Set(data.map(r=>r.ip))].sort();
+ const counts=sources.map(ip=>slots.map(slot=>shown.filter(r=>r.ip===ip&&r.slot===slot&&r.failed).length));
+ const scale=Math.max(6,...counts.flat());
+ $('chart').style && ($('chart').style.gridTemplateColumns='auto repeat('+Math.max(1,slots.length)+', minmax(74px,1fr))');
+ $('chart').innerHTML='<small>IP</small>'+slots.map(slot=>'<small>'+slot+' UTC</small>').join('')+
+ sources.map((ip,i)=>'<label>'+ip+'</label>'+counts[i].map(v=>
+ '<div><em><span style="background:'+(v>=k?'var(--o)':'#74a6ee')+';width:'+100*v/scale+'%"></span><u style="left:'+100*k/scale+'%"></u></em>'+v+'</div>').join('')).join('');
+ $('hint').textContent=t('Beyaz çizgi eşik değerini gösterir. Turuncu çubukları incele.','The white line marks the threshold. Review the orange bars.');
+ $('head').innerHTML='<tr>'+['UTC',t('Kaynak IP','Source IP'),t('İşlem','Event'),t('Sayaç','Count'),t('Sonuç','Result')].map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ $('rows').innerHTML=shown.reverse().map(r=>'<tr class="'+(alerts.includes(r)?'warn':'')+'">'+[r.clock,r.ip,r.failed?t('Başarısız giriş','Failed login'):t('Sayfa ziyareti','Page view'),r.attempts,alerts.includes(r)?t('UYARI','ALERT'):r.attempts>k?t('Aynı olay','Same case'):'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ $('foot').textContent=t('Çevrimdışı demo • 18 Aralık 2026 • Örnek veriler • Her çubuk bir kayıt. En yeni kayıt üstte.','Offline replay • 18 Dec 2026 • Synthetic data • One bar per event. Newest first.');
+}
+function stop(){clearInterval(timer);timer=null}
+function advance(){n=n%data.length+1;if(n===data.length)stop();render()}
+$('play').onclick=()=>{if(timer)stop();else{if(n===data.length)n=0;timer=setInterval(advance,1000)}render()};
+$('step').onclick=()=>{stop();advance()};$('reset').onclick=()=>{stop();n=0;render()};
+$('lang').onclick=()=>{en=!en;render()};$('threshold').onchange=render;render()
+</script></html>

@@ -1,0 +1,20 @@
+// Synthetic data only. Fixed UTC buckets. One result per IP per bucket.
+let Events = datatable(T:datetime, Src:string, Failed:int)
+[
+  datetime(2026-12-18 10:00:08), "192.0.2.2", 0,
+  datetime(2026-12-18 10:00:35), "192.0.2.7", 1,
+  datetime(2026-12-18 10:01:05), "192.0.2.8", 1,
+  datetime(2026-12-18 10:01:51), "192.0.2.7", 1,
+  datetime(2026-12-18 10:02:44), "192.0.2.2", 0,
+  datetime(2026-12-18 10:03:15), "192.0.2.7", 1,
+  datetime(2026-12-18 10:03:50), "192.0.2.8", 1,
+  datetime(2026-12-18 10:04:30), "192.0.2.7", 1,
+  datetime(2026-12-18 10:05:01), "192.0.2.7", 1,
+  datetime(2026-12-18 10:05:25), "192.0.2.2", 0,
+  datetime(2026-12-18 10:05:50), "192.0.2.8", 1,
+  datetime(2026-12-18 10:06:38), "192.0.2.7", 1
+];
+Events
+| summarize Failures=countif(Failed == 1), Attempts=count() by Src, StartTime=bin(T,5m)
+| order by Failures desc, StartTime asc, Src asc
+| project IP=Src, UTC=format_datetime(StartTime,'HH:mm'), Failures, Result=iff(Failures >= 3, 'REVIEW', 'Below threshold'), Attempts

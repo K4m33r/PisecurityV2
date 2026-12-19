@@ -1,0 +1,6 @@
+// Scheduled rule for the lab table. Requires ingested sample events.
+PiCanaryDemo_CL
+| where BatchId == "PiCanaryDemo01"
+| summarize TimeGenerated=max(TimeGenerated), Failed=max(Failed) by EventId, Src, SampleTime
+| summarize Failures=countif(Failed == 1), TimeGenerated=max(TimeGenerated) by Src, WindowStart=bin(SampleTime,5m)
+| where Failures >= 3
