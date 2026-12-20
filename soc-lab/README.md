@@ -1,6 +1,6 @@
 # PiCanary Detection Lab
 
-Download [PiCanary.html](https://raw.githubusercontent.com/K4m33r/PisecurityV2/main/soc-lab/PiCanary.html) and open it in a browser. Select EN and Replay. No installation or cloud account is needed for the prebuilt report.
+Download [PiCanary.html](https://raw.githubusercontent.com/K4m33r/picanary-v2/main/soc-lab/PiCanary.html) and open it in a browser. Select EN and Replay. No installation or cloud account is needed for the prebuilt report.
 
 **Finding:** 192.0.2.7 failed four times in the first five minutes. The replay flags the third failure at 10:03:15 UTC. [Read the investigation](PiCanary-Case.md) for a second source that illustrates a blind spot in the rule.
 

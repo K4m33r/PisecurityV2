@@ -6,39 +6,27 @@ It collects OpenCanary JSON logs, normalizes them into structured security event
 
 > PiCanary is an educational defensive-security project intended only for authorized environments. It is not an enterprise SIEM replacement.
 
-## Try the [SOC detection lab](soc-lab/)
+[![Detection lab tests](https://github.com/K4m33r/picanary-v2/actions/workflows/lab.yml/badge.svg)](https://github.com/K4m33r/picanary-v2/actions/workflows/lab.yml)
 
-Replay 12 synthetic events in a browser and see why four failed logins produce one review item. Compare the [KQL query](soc-lab/comparison.kql) with SQLite and read the [case report](soc-lab/PiCanary-Case.md). The replay runs offline. The lab documents the Microsoft Sentinel rule and the limits of the Azure test.
+## Which logins triggered an alert?
+
+Nine failed logins appear in this [offline lab](soc-lab/). Only one source crosses the threshold in a fixed five-minute window. Watch the counter reset at 10:05 UTC and see why the second source slips through.
+
+![Synthetic login replay with the third failure highlighted at 10:03:15 UTC](docs/replay.gif)
+
+[Download the replay](https://raw.githubusercontent.com/K4m33r/picanary-v2/main/soc-lab/PiCanary.html) · [Read the investigation](soc-lab/PiCanary-Case.md) · [Compare the KQL counts](soc-lab/comparison.kql)
+
+Open the downloaded HTML file locally, select **EN** and press **Replay**. The [lab notes](soc-lab/) cover the Azure validation and its limits.
+
+## SOC dashboard
+
+![PiCanary dashboard with incident and event tables](docs/dashboard.png)
+
+*Dashboard template rendered with illustrative data. The two example incidents are separate from the single alert in the replay.*
 
 ## Architecture
 
-```text
-Authorized client
-       |
-       v
-OpenCanary HTTP honeypot :8080
-       |
-       v
-/var/tmp/opencanary.log
-       |
-       v
-PiCanary V2 Normalizer
-       |
-       v
-SQLite events table
-       |
-       v
-Incident Correlator
-       |
-       v
-SQLite incidents table
-       |
-       v
-Flask SOC Dashboard :5001
-       |
-       v
-Analyst Review Workflow
-```
+![OpenCanary HTTP logs flow through normalization, SQLite and correlation to Flask for review](docs/pipeline.svg)
 
 The dashboard listens only on `127.0.0.1:5001` and is intended to be accessed through an SSH tunnel.
 
